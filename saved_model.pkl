@@ -1,0 +1,248 @@
+import tkinter as tk
+from tkinter import messagebox
+import pandas as pd
+import numpy as np
+import sqlite3
+import pickle
+import random
+import time
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+import matplotlib.pyplot as plt
+
+# ==============================
+# DATABASE SETUP
+# ==============================
+conn = sqlite3.connect("cyber_threat.db")
+cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    packet_data TEXT,
+    prediction TEXT
+)
+""")
+conn.commit()
+
+# ==============================
+# SAMPLE DATASET
+# ==============================
+data = pd.DataFrame({
+    'duration':[10,20,30,40,50,60],
+    'src_bytes':[100,200,300,400,500,600],
+    'dst_bytes':[50,60,70,80,90,100],
+    'count':[1,2,3,4,5,6],
+    'label':[0,1,0,1,0,1]
+})
+
+X = data.drop("label", axis=1)
+y = data["label"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2
+)
+
+# ==============================
+# TRAIN MODEL
+# ==============================
+model = RandomForestClassifier()
+model.fit(X_train, y_train)
+
+# Save Model
+pickle.dump(model, open("saved_model.pkl", "wb"))
+
+# ==============================
+# GUI APP
+# ==============================
+root = tk.Tk()
+root.title("Cyber Threat Detection Dashboard")
+root.geometry("700x600")
+root.config(bg="black")
+
+# ==============================
+# LOGIN FUNCTION
+# ==============================
+def login():
+    username = user_entry.get()
+    password = pass_entry.get()
+
+    if username == "admin" and password == "1234":
+        messagebox.showinfo("Login", "Login Successful")
+    else:
+        messagebox.showerror("Login", "Invalid Credentials")
+
+# ==============================
+# DETECT THREAT FUNCTION
+# ==============================
+def detect_threat():
+    packet = np.array([[ 
+        random.randint(1,100),
+        random.randint(50,500),
+        random.randint(20,300),
+        random.randint(1,10)
+    ]])
+
+    prediction = model.predict(packet)[0]
+
+    if prediction == 1:
+        result = "THREAT DETECTED"
+        messagebox.showwarning("Alert", "⚠ Cyber Threat Found!")
+    else:
+        result = "SAFE"
+
+    result_label.config(text=result)
+
+    cursor.execute(
+        "INSERT INTO logs(packet_data,prediction) VALUES (?,?)",
+        (str(packet), result)
+    )
+    conn.commit()
+
+# ==============================
+# SHOW ACCURACY
+# ==============================
+def show_accuracy():
+    y_pred = model.predict(X_test)
+    acc = accuracy_score(y_test, y_pred)
+
+    messagebox.showinfo(
+        "Model Accuracy",
+        f"Accuracy: {acc*100:.2f}%"
+    )
+
+# ==============================
+# SHOW GRAPH
+# ==============================
+def show_graph():
+    labels = ['Safe','Threat']
+    values = [70,30]
+
+    plt.bar(labels, values)
+    plt.title("Threat Analysis Graph")
+    plt.show()
+
+# ==============================
+# VIEW DATABASE LOGS
+# ==============================
+def view_logs():
+    cursor.execute("SELECT * FROM logs")
+    records = cursor.fetchall()
+
+    log_text.delete(1.0, tk.END)
+
+    for row in records:
+        log_text.insert(tk.END, str(row)+"\n")
+
+# ==============================
+# REAL TIME MONITORING
+# ==============================
+def real_time_monitor():
+    for i in range(5):
+
+        packet = np.array([[ 
+            random.randint(1,100),
+            random.randint(50,500),
+            random.randint(20,300),
+            random.randint(1,10)
+        ]])
+
+        prediction = model.predict(packet)[0]
+
+        if prediction == 1:
+            result = "Threat"
+        else:
+            result = "Safe"
+
+        cursor.execute(
+            "INSERT INTO logs(packet_data,prediction) VALUES (?,?)",
+            (str(packet), result)
+        )
+
+        conn.commit()
+
+        root.update()
+        time.sleep(1)
+
+    messagebox.showinfo("Monitor", "Real-Time Scan Completed")
+
+# ==============================
+# UI DESIGN
+# ==============================
+title = tk.Label(
+    root,
+    text="CYBER THREAT DETECTION SYSTEM",
+    bg="black",
+    fg="lime",
+    font=("Arial",20,"bold")
+)
+title.pack(pady=10)
+
+user_entry = tk.Entry(root)
+user_entry.pack()
+user_entry.insert(0,"admin")
+
+pass_entry = tk.Entry(root, show="*")
+pass_entry.pack()
+pass_entry.insert(0,"1234")
+
+login_btn = tk.Button(
+    root,
+    text="Login",
+    command=login,
+    bg="green",
+    fg="white"
+)
+login_btn.pack(pady=5)
+
+detect_btn = tk.Button(
+    root,
+    text="Detect Threat",
+    command=detect_threat,
+    bg="red",
+    fg="white"
+)
+detect_btn.pack(pady=10)
+
+acc_btn = tk.Button(
+    root,
+    text="Show Accuracy",
+    command=show_accuracy
+)
+acc_btn.pack()
+
+graph_btn = tk.Button(
+    root,
+    text="Show Graph",
+    command=show_graph
+)
+graph_btn.pack()
+
+monitor_btn = tk.Button(
+    root,
+    text="Start Live Monitor",
+    command=real_time_monitor
+)
+monitor_btn.pack()
+
+view_btn = tk.Button(
+    root,
+    text="View Logs",
+    command=view_logs
+)
+view_btn.pack()
+
+result_label = tk.Label(
+    root,
+    text="Waiting...",
+    font=("Arial",16),
+    bg="black",
+    fg="yellow"
+)
+result_label.pack(pady=10)
+
+log_text = tk.Text(root, height=10, width=70)
+log_text.pack()
+
+root.mainloop()

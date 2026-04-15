@@ -1,0 +1,34 @@
+class DataLoader:
+
+    def __init__(self, path):
+        self.path = path
+
+    def load_data(self):
+        logger.log("Loading dataset...")
+        data = pd.read_csv(self.path)
+        logger.log("Dataset loaded successfully.")
+        return data
+    
+#preprocessor
+
+def clean_data(self, df):
+        logger.log("Cleaning dataset...")
+        df.dropna(inplace=True)
+        df.drop_duplicates(inplace=True)
+        logger.log("Cleaning completed.")
+        return df
+
+    def encode_features(self, df):
+        logger.log("Encoding categorical features...")
+        encoder = LabelEncoder()
+
+        for col in df.select_dtypes(include=['object']).columns:
+            df[col] = encoder.fit_transform(df[col])
+
+        logger.log("Encoding complete.")
+        return df
+
+    def scale_features(self, X):
+        scaler = StandardScaler()
+        return scaler.fit_transform(X)
+

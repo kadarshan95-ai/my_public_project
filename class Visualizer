@@ -1,0 +1,52 @@
+def plot_distribution(self, df):
+        logger.log("Generating class distribution plot...")
+        sns.countplot(x='label', data=df)
+        plt.title("Threat Distribution")
+        plt.show()
+
+    def plot_correlation(self, df):
+        logger.log("Generating correlation heatmap...")
+        plt.figure(figsize=(12,8))
+        sns.heatmap(df.corr(), cmap='coolwarm')
+        plt.show()
+
+# MODEL TRAINER
+
+ class ModelTrainer:
+
+    def __init__(self):
+        self.models = {
+            "RandomForest": RandomForestClassifier(),
+            "DecisionTree": DecisionTreeClassifier(),
+            "LogisticRegression": LogisticRegression(max_iter=500)
+        }
+
+    def train_models(self, X_train, y_train):
+        trained_models = {}
+
+        for name, model in self.models.items():
+            logger.log(f"Training {name}...")
+            model.fit(X_train, y_train)
+            trained_models[name] = model
+            logger.log(f"{name} training complete.")
+
+        return trained_models
+
+# EVALUATOR
+
+ class Evaluator:
+
+    def evaluate(self, model, X_test, y_test):
+        logger.log("Evaluating model...")
+
+        predictions = model.predict(X_test)
+
+        accuracy = accuracy_score(y_test, predictions)
+        cm = confusion_matrix(y_test, predictions)
+        report = classification_report(y_test, predictions)
+
+        print("\nAccuracy:", accuracy)
+        print("\nConfusion Matrix:\n", cm)
+        print("\nClassification Report:\n", report)
+
+        return accuracy         
