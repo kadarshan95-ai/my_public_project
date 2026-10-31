@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Detection Results</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: #f5f7fb; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 28px; border-radius: 12px; max-width: 900px; margin: auto; }
+      .summary { background: #f9f9f9; padding: 18px; border-radius: 10px; margin-bottom: 20px; }
+      a { color: #1976d2; text-decoration: none; }
+      ul { margin: 0; padding-left: 20px; }
+      img { max-width: 100%; height: auto; margin-top: 14px; border-radius: 10px; }
+      .info-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+      .pill { background: #e8f0fe; color: #0d47a1; padding: 8px 12px; border-radius: 24px; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Detection Results</h1>
+      <div class="info-row">
+        <span class="pill">Dataset source: {{ dataset_source }}</span>
+        <span class="pill">Rows: {{ data_rows }}</span>
+        <span class="pill">Columns: {{ data_columns }}</span>
+      </div>
+      <div class="summary">
+        <p><strong>Best model:</strong> {{ best_model_name }}</p>
+        <p><strong>Best accuracy:</strong> {{ best_accuracy }}</p>
+        <p><strong>Sample prediction:</strong> {{ sample_prediction }}</p>
+        <p><strong>Sample prediction:</strong> {{ alert_message }}</p>
+        <p>This is a held-out dataset example, not live network monitoring. Security-team notifications are sent for threat predictions from the manual form or CSV upload.</p>
+        <p><a href="{{ url_for('incidents') }}">View security incident history</a></p>
+      </div>
+
+      <h2>Generated files</h2>
+      <ul>
+        <li><a href="{{ url_for('serve_file', filename='threat_distribution.png') }}">Threat distribution image</a></li>
+        <li><a href="{{ url_for('serve_file', filename='threat_correlation.png') }}">Threat correlation image</a></li>
+        <li><a href="{{ url_for('serve_file', filename='saved_model.pkl') }}">Saved model file</a></li>
+        <li><a href="{{ url_for('serve_file', filename='threat_logs.txt') }}">Log file</a></li>
+      </ul>
+
+      <h2>Visualizations</h2>
+      <img src="{{ url_for('serve_file', filename='threat_distribution.png') }}" alt="Threat distribution" />
+      <img src="{{ url_for('serve_file', filename='threat_correlation.png') }}" alt="Threat correlation" />
+
+      <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </div>
+  </body>
+</html>

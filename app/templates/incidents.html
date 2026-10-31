@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security Incidents</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; background: #f5f7fb; color: #172033; }
+      main { max-width: 1200px; margin: auto; background: #fff; padding: 28px; border: 1px solid #e0e0e0; border-radius: 12px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #e5e7eb; }
+      th { background: #f0f3f8; }
+      .critical { color: #b71c1c; font-weight: 700; }
+      .high { color: #c05600; font-weight: 700; }
+      .medium { color: #8a6500; font-weight: 700; }
+      .muted { color: #596579; }
+      pre { white-space: pre-wrap; margin: 0; font-family: inherit; }
+      .flash { padding: 12px; margin: 12px 0; border-radius: 8px; }
+      .flash.success { background: #e8f5e9; color: #1b5e20; }
+      .flash.error { background: #ffebee; color: #b71c1c; }
+      .triage-form { min-width: 250px; display: grid; gap: 8px; }
+      input, select, textarea, button { font: inherit; padding: 8px; }
+      textarea { min-height: 60px; }
+      button { background: #1976d2; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+      .activity { margin: 0; padding-left: 18px; min-width: 240px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Security Incident History</h1>
+      <p class="muted">Threats are recorded locally. Names entered below are self-reported and are not authenticated accounts.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <p class="flash {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+      {% if incidents %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Incident</th>
+              <th>Last seen (UTC)</th>
+              <th>Severity</th>
+              <th>Source / status</th>
+              <th>Occurrences</th>
+              <th>Confidence</th>
+              <th>Notification delivery</th>
+              <th>Analyst / resolution</th>
+              <th>Update status</th>
+              <th>Activity history</th>
+              <th>Event details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for incident in incidents %}
+            <tr>
+              <td>#{{ incident.id }}<br><span class="muted">{{ incident.source }}</span></td>
+              <td>{{ incident.last_seen_at }}</td>
+              <td class="{{ incident.severity }}">{{ incident.severity|upper }}</td>
+              <td>{{ incident.details.get('src_ip', 'Not provided') }}<br><span class="muted">{{ incident.status|title }}</span></td>
+              <td>{{ incident.occurrence_count }}</td>
+              <td>{{ '%.1f%%'|format(incident.confidence * 100) if incident.confidence is not none else 'Unavailable' }}</td>
+              <td>{{ incident.delivery_summary or 'No external delivery attempts' }}</td>
+              <td>
+                {% if incident.assigned_to %}<div><strong>Investigating:</strong> {{ incident.assigned_to }}</div>{% endif %}
+                {% if incident.resolved_by %}
+                <div><strong>Resolved by:</strong> {{ incident.resolved_by }}</div>
+                <div><strong>Resolved at:</strong> {{ incident.resolved_at }}</div>
+                <div><strong>Resolution:</strong> {{ incident.resolution_note }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <form class="triage-form" method="post" action="{{ url_for('update_incident_status', incident_id=incident.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <label>Analyst name
+                    <input name="analyst" maxlength="80" required value="{{ incident.assigned_to or '' }}" autocomplete="name" />
+                  </label>
+                  <label>Status
+                    <select name="status" required>
+                      <option value="open" {% if incident.status == 'open' %}selected{% endif %}>Open</option>
+                      <option value="investigating" {% if incident.status == 'investigating' %}selected{% endif %}>Investigating</option>
+                      <option value="resolved" {% if incident.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                    </select>
+                  </label>
+                  <label>Resolution / update note
+                    <textarea name="resolution_note" maxlength="2000" placeholder="Required when resolving">{{ incident.resolution_note or '' }}</textarea>
+                  </label>
+                  <button type="submit">Save update</button>
+                </form>
+              </td>
+              <td>
+                {% if incident.activity %}
+                <ul class="activity">
+                  {% for event in incident.activity %}
+                  <li><strong>{{ event.action|title }}</strong> by {{ event.actor }}<br>{{ event.previous_status|title }} → {{ event.new_status|title }}<br><span class="muted">{{ event.created_at }}</span>{% if event.note %}<br>{{ event.note }}{% endif %}</li>
+                  {% endfor %}
+                </ul>
+                {% else %}<span class="muted">No triage updates</span>{% endif %}
+              </td>
+              <td><pre>{{ incident.details|tojson(indent=2) }}</pre></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p>No incidents recorded yet. Detected threats will appear here.</p>
+      {% endif %}
+      <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </main>
+    <script>
+      document.querySelectorAll(".triage-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+          const status = form.elements.status.value;
+          const note = form.elements.resolution_note.value.trim();
+          if (status === "resolved" && !note) {
+            event.preventDefault();
+            form.elements.resolution_note.setCustomValidity("Add a resolution note before resolving this incident.");
+            form.elements.resolution_note.reportValidity();
+          }
+        });
+        form.elements.resolution_note.addEventListener("input", (event) => {
+          event.currentTarget.setCustomValidity("");
+        });
+      });
+    </script>
+  </body>
+</html>

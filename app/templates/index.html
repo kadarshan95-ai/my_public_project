@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cyber Threat Detection</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: #f5f7fb; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 28px; border-radius: 12px; max-width: 760px; margin: auto; }
+      button, .status { display: inline-block; margin-top: 14px; padding: 12px 18px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+      button { background: #1976d2; color: #fff; text-decoration: none; }
+      .status { background: #e8f0fe; color: #0d47a1; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Cyber Threat Detection System</h1>
+      <p>This app trains a threat detection model from a CSV file or generates a synthetic dataset if the CSV is missing.</p>
+      <p class="status">Dataset source: <strong>{{ 'real CSV' if dataset_available else 'synthetic sample' }}</strong></p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+        <a href="{{ url_for('run_detection') }}"><button>Run Detection</button></a>
+        <a href="{{ url_for('predict') }}"><button>Prediction Form</button></a>
+        <a href="{{ url_for('batch_predict') }}"><button>Upload CSV for Prediction</button></a>
+        <a href="{{ url_for('incidents') }}"><button>Security Incidents</button></a>
+      </div>
+      <p style="margin-top: 18px; color: #555;">Use <code>cyber_data.csv</code> in the project root for real data.</p>
+    </div>
+  </body>
+</html>

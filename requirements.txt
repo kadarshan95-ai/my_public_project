@@ -1,0 +1,6 @@
+Flask
+matplotlib
+numpy
+pandas
+scikit-learn
+streamlit>=1.57

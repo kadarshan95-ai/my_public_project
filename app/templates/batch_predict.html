@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Batch CSV Prediction</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: #f5f7fb; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 28px; border-radius: 12px; max-width: 760px; margin: auto; }
+      label { display: block; margin-top: 18px; font-weight: 600; }
+      input { margin-top: 8px; }
+      button { margin-top: 18px; background: #1976d2; color: #fff; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; }
+      .error { margin-top: 18px; padding: 12px; background: #ffebee; color: #b71c1c; border-radius: 8px; }
+      code { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Upload CSV for Threat Prediction</h1>
+      <p>Upload a CSV with one network record per row. The app will run a prediction for every row and show the results on the next page. You can download the full results as a CSV.</p>
+      <p>Required columns: <code>src_ip</code>, <code>protocol</code>, <code>packet_size</code>, <code>duration</code>, <code>anomaly_score</code>, <code>packet_direction</code>. A <code>label</code> column, if present, is not used as a model input.</p>
+      <p><a href="{{ url_for('serve_file', filename='prediction_template.csv') }}" download>Download the prediction CSV template</a></p>
+
+      {% if error %}
+      <div class="error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        <label for="file">CSV file (maximum 10 MB)</label>
+        <input type="file" id="file" name="file" accept=".csv,text/csv" required />
+        <button type="submit">Upload CSV and Run Predictions</button>
+      </form>
+
+      <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </main>
+  </body>
+</html>

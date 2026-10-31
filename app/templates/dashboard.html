@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fb }
+      .container { max-width: 1100px; margin: auto; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 18px; border-radius: 10px; margin-bottom: 16px; }
+      .row { display: flex; gap: 16px; }
+      .col { flex: 1; }
+      img { max-width: 100%; height: auto; border-radius: 8px; }
+      pre { background: #111; color: #0f0; padding: 12px; border-radius: 8px; max-height: 200px; overflow: auto; }
+      h3 { margin-top: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Threat Dashboard</h1>
+      <div class="card row">
+        <div class="col">
+          <h3>Threat Probability (positive class)</h3>
+          <p>Average probability: <strong>{{ avg_prob }}</strong></p>
+          <p>Top suspicious samples: </p>
+          <ol>
+            {% for p,idx in top_probs %}
+            <li>Sample {{ idx }}: {{ '%.3f'|format(p) }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+        <div class="col">
+          <h3>Recent Threat Logs</h3>
+          <pre>{{ recent_logs }}</pre>
+        </div>
+      </div>
+
+      <div class="card row">
+        <div class="col">
+          <h3>Threat Distribution</h3>
+          <img src="{{ url_for('serve_file', filename='threat_distribution.png') }}" alt="distribution" />
+        </div>
+        <div class="col">
+          <h3>Threat Correlation</h3>
+          <img src="{{ url_for('serve_file', filename='threat_correlation.png') }}" alt="correlation" />
+        </div>
+      </div>
+
+      <div class="card row">
+        <div class="col">
+          <h3>Confusion Matrix</h3>
+          <img src="{{ url_for('serve_file', filename='confusion_matrix.png') }}" alt="confusion" />
+        </div>
+        <div class="col">
+          <h3>Feature Importance</h3>
+          <img src="{{ url_for('serve_file', filename='feature_importance.png') }}" alt="feature importance" />
+        </div>
+      </div>
+
+      <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </div>
+  </body>
+</html>

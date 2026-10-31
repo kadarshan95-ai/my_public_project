@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Prediction Form</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: #f5f7fb; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 28px; border-radius: 12px; max-width: 760px; margin: auto; }
+      label { display: block; margin-top: 14px; font-weight: 600; }
+      input, select { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; }
+      button { margin-top: 18px; background: #1976d2; color: #fff; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; }
+      .result { margin-top: 20px; padding: 16px; background: #e8f0fe; border-radius: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Prediction Form</h1>
+      <form method="post">
+        <label for="src_ip">Source IP</label>
+        <input type="text" id="src_ip" name="src_ip" value="{{ form_data.src_ip }}" />
+
+        <label for="protocol">Protocol</label>
+        <select id="protocol" name="protocol">
+          <option value="TCP" {% if form_data.protocol == 'TCP' %}selected{% endif %}>TCP</option>
+          <option value="UDP" {% if form_data.protocol == 'UDP' %}selected{% endif %}>UDP</option>
+          <option value="ICMP" {% if form_data.protocol == 'ICMP' %}selected{% endif %}>ICMP</option>
+        </select>
+
+        <label for="packet_size">Packet Size</label>
+        <input type="number" id="packet_size" name="packet_size" value="{{ form_data.packet_size }}" />
+
+        <label for="duration">Duration</label>
+        <input type="number" id="duration" name="duration" value="{{ form_data.duration }}" />
+
+        <label for="anomaly_score">Anomaly Score</label>
+        <input step="0.01" type="number" id="anomaly_score" name="anomaly_score" value="{{ form_data.anomaly_score }}" />
+
+        <label for="packet_direction">Packet Direction</label>
+        <select id="packet_direction" name="packet_direction">
+          <option value="forward" {% if form_data.packet_direction == 'forward' %}selected{% endif %}>forward</option>
+          <option value="backward" {% if form_data.packet_direction == 'backward' %}selected{% endif %}>backward</option>
+        </select>
+
+        <button type="submit">Predict</button>
+      </form>
+
+      {% if prediction is not none %}
+      <div class="result">
+        <p><strong>Prediction:</strong> {{ prediction }}</p>
+        <p><strong>Alert:</strong> {{ alert_message }}</p>
+        {% if prediction == 1 %}
+        <p><strong>Severity:</strong> {{ severity|upper }}</p>
+        <p><strong>Model confidence:</strong> {{ '%.1f'|format(confidence * 100) if confidence is not none else 'Unavailable' }}{% if confidence is not none %}%{% endif %}</p>
+        {% if notification %}
+        <p><strong>Incident:</strong> #{{ notification.incident_id }}{% if notification.deduplicated %} (repeat event; external notification suppressed){% endif %}</p>
+        <ul>
+          {% for delivery in notification.deliveries %}
+          <li>{{ delivery.channel|title }}: {{ delivery.status }} — {{ delivery.detail }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <p><a href="{{ url_for('incidents') }}">View security incident history</a></p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </div>
+  </body>
+</html>

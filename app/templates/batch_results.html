@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CSV Threat Prediction Results</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; background: #f5f7fb; }
+      .card { background: #fff; border: 1px solid #e0e0e0; padding: 24px; border-radius: 12px; max-width: 1200px; margin: auto; }
+      .summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+      .stat { background: #e8f0fe; color: #0d47a1; padding: 14px 18px; border-radius: 10px; }
+      .threat { background: #ffebee; color: #b71c1c; }
+      .normal { background: #e8f5e9; color: #1b5e20; }
+      button { background: #1976d2; color: #fff; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; }
+      .table-wrap { overflow: auto; max-height: 65vh; border: 1px solid #ddd; border-radius: 8px; }
+      table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ddd; }
+      th { position: sticky; top: 0; background: #f0f3f8; }
+      .result-threat { color: #b71c1c; font-weight: 700; }
+      .result-normal { color: #1b5e20; font-weight: 700; }
+      .muted { color: #555; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>CSV Prediction Results</h1>
+      <p>Predictions completed for every uploaded row.</p>
+
+      <section class="summary" aria-label="Prediction summary">
+        <div class="stat"><strong>Total records:</strong> {{ total_rows }}</div>
+        <div class="stat threat"><strong>Threats detected:</strong> {{ threat_count }}</div>
+        <div class="stat normal"><strong>Normal records:</strong> {{ normal_count }}</div>
+      </section>
+      {% if threat_count %}
+      <p>Threat severity counts — Critical: {{ severity_counts.critical }}, High: {{ severity_counts.high }}, Medium: {{ severity_counts.medium }}.</p>
+      <p><a href="{{ url_for('incidents') }}">Review incidents and security-team delivery status</a></p>
+      {% endif %}
+
+      <button id="download-results" type="button">Download all results as CSV</button>
+      <h2>Prediction details</h2>
+      {% if total_rows > preview_rows|length %}
+      <p class="muted">Showing the first {{ preview_rows|length }} of {{ total_rows }} records. Download the CSV to see every result.</p>
+      {% endif %}
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {% for column in columns %}
+              <th scope="col">{{ column }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview_rows %}
+            <tr>
+              {% for column in columns %}
+              <td class="{% if column == 'prediction_result' and row[column] == 'THREAT DETECTED' %}result-threat{% elif column == 'prediction_result' %}result-normal{% endif %}">{{ row[column] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p><a href="{{ url_for('batch_predict') }}">Upload another CSV</a> | <a href="{{ url_for('index') }}">Back to home</a></p>
+    </main>
+    <script>
+      const csvContent = {{ csv_content|tojson }};
+      document.getElementById("download-results").addEventListener("click", () => {
+        const blob = new Blob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "threat_predictions.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+    </script>
+  </body>
+</html>

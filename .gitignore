@@ -1,0 +1,29 @@
+# Python environments and cache
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local incident records and application logs
+incidents.sqlite3
+incidents.sqlite3-*
+threat_logs.txt
+*.log
+
+# Generated plots and serialized model artifacts
+*.png
+*.pkl
+model saver/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
